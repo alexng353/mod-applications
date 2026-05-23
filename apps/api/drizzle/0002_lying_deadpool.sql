@@ -1,0 +1,1 @@
+ALTER TABLE "applicants" ADD COLUMN "course_schedule_image" text;
