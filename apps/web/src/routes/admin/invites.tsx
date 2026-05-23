@@ -27,9 +27,34 @@ function isExpired(date: string | Date): boolean {
   return new Date(date) < new Date();
 }
 
+async function copyToClipboard(text: string): Promise<boolean> {
+  try {
+    if (navigator.clipboard?.writeText) {
+      await navigator.clipboard.writeText(text);
+      return true;
+    }
+  } catch {
+    // fall through to legacy path
+  }
+  try {
+    const textarea = document.createElement("textarea");
+    textarea.value = text;
+    textarea.style.position = "fixed";
+    textarea.style.opacity = "0";
+    document.body.appendChild(textarea);
+    textarea.select();
+    const ok = document.execCommand("copy");
+    document.body.removeChild(textarea);
+    return ok;
+  } catch {
+    return false;
+  }
+}
+
 function InvitesPage() {
   const queryClient = useQueryClient();
   const [showCreateForm, setShowCreateForm] = useState(false);
+  const [copiedId, setCopiedId] = useState<string | null>(null);
 
   const { data: inviteLinks, isLoading } = useQuery({
     queryKey: ["admin-invite-links"],
@@ -121,13 +146,21 @@ function InvitesPage() {
                           {inviteUrl}
                         </code>
                         <button
-                          onClick={() =>
-                            navigator.clipboard.writeText(inviteUrl)
-                          }
+                          onClick={async () => {
+                            const ok = await copyToClipboard(inviteUrl);
+                            if (ok) {
+                              setCopiedId(link.id);
+                              setTimeout(() => {
+                                setCopiedId((prev) =>
+                                  prev === link.id ? null : prev,
+                                );
+                              }, 1500);
+                            }
+                          }}
                           className="text-xs text-blue-600 hover:text-blue-700 whitespace-nowrap"
                           title="Copy to clipboard"
                         >
-                          Copy
+                          {copiedId === link.id ? "Copied!" : "Copy"}
                         </button>
                       </div>
                     </td>

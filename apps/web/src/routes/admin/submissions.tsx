@@ -15,14 +15,7 @@ type ApplicantStatus =
   | "waitlisted"
   | "accepted";
 
-const STATUSES: ApplicantStatus[] = [
-  "pending",
-  "verified",
-  "needs_review",
-  "waitlisted",
-  "accepted",
-  "rejected",
-];
+const STATUSES: ApplicantStatus[] = ["needs_review", "accepted", "rejected"];
 
 function SubmissionsPage() {
   const queryClient = useQueryClient();
